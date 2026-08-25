@@ -80,6 +80,7 @@ const ApplyForm = () => {
     <div style={{ ...pageStyle, padding: '60px 24px' }}>
       <style>{panelGlobalStyle}</style>
       <div style={{ maxWidth: '520px', margin: '0 auto' }}>
+        <div className="f1-checker" style={{ width: '40px', height: '20px', marginBottom: '16px' }} />
         <div className="f1-eyebrow" style={{ marginBottom: '10px' }}>Apply</div>
         <h2 className="f1-title" style={{ fontSize: '28px', marginBottom: '4px' }}>
           {teamName || 'Loading...'}

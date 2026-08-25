@@ -32,6 +32,7 @@ const CreateTeam = () => {
       <style>{panelGlobalStyle}</style>
       <div style={{ maxWidth: '440px', width: '100%' }}>
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+          <div className="f1-checker" style={{ width: '48px', height: '24px', margin: '0 auto 20px' }} />
           <div
             style={{
               width: '64px',

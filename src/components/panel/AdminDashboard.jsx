@@ -1,8 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Lock, ArrowRight, Users, ListChecks, MessageSquare, Trophy, Link as LinkIcon } from 'lucide-react';
+import {
+  Lock,
+  ArrowRight,
+  ArrowLeftCircle,
+  ArrowRightCircle,
+  Users,
+  ListChecks,
+  MessageSquare,
+  Trophy,
+  Link as LinkIcon,
+  Flag,
+} from 'lucide-react';
 import { panelApi, saveSession, loadSession, clearSession } from './panelApi';
 import { COLORS, pageStyle, inputStyle, panelGlobalStyle } from './theme';
+
+const KANBAN_COLUMNS = [
+  { key: 'open', label: 'Open', next: 'in_progress', prev: null },
+  { key: 'in_progress', label: 'In progress', next: 'done', prev: 'open' },
+  { key: 'done', label: 'Done', next: null, prev: 'in_progress' },
+];
 
 const TABS = ['Applicants', 'Ladder', 'Tasks', 'Reports', 'Share'];
 
@@ -96,6 +113,7 @@ const AdminDashboard = () => {
       <div style={{ ...pageStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
         <style>{panelGlobalStyle}</style>
         <div style={{ maxWidth: '400px', width: '100%', textAlign: 'center' }}>
+          <div className="f1-checker" style={{ width: '48px', height: '24px', margin: '0 auto 20px' }} />
           <div
             style={{
               width: '72px',
@@ -142,9 +160,12 @@ const AdminDashboard = () => {
     <div style={{ ...pageStyle, padding: '40px 24px' }}>
       <style>{panelGlobalStyle}</style>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '32px', flexWrap: 'wrap', gap: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <div className="f1-eyebrow" style={{ marginBottom: '6px' }}>Team panel</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+              <div className="f1-checker" style={{ width: '36px', height: '18px' }} />
+              <div className="f1-eyebrow">Team panel</div>
+            </div>
             <h1 className="f1-title" style={{ fontSize: '30px' }}>{session.team.name}</h1>
           </div>
           <button
@@ -154,6 +175,29 @@ const AdminDashboard = () => {
           >
             Log out
           </button>
+        </div>
+
+        <div className="f1-stat-grid">
+          <div className="f1-stat">
+            <div className="f1-stat-value">{members.length}</div>
+            <div className="f1-stat-label">Active members</div>
+          </div>
+          <div className="f1-stat">
+            <div className="f1-stat-value">{applications.filter((a) => a.status === 'pending').length}</div>
+            <div className="f1-stat-label">Pending applicants</div>
+          </div>
+          <div className="f1-stat">
+            <div className="f1-stat-value">{tasks.filter((t) => t.status !== 'done').length}</div>
+            <div className="f1-stat-label">Open tasks</div>
+          </div>
+          <div className="f1-stat">
+            <div className="f1-stat-value">{tasks.filter((t) => t.status === 'done').length}</div>
+            <div className="f1-stat-label">Tasks completed</div>
+          </div>
+          <div className="f1-stat">
+            <div className="f1-stat-value">{reports.length}</div>
+            <div className="f1-stat-label">Reports logged</div>
+          </div>
         </div>
 
         <div style={{ display: 'flex', gap: '28px', marginBottom: '28px', flexWrap: 'wrap', borderBottom: `1px solid ${COLORS.border}` }}>
@@ -214,7 +258,14 @@ const AdminDashboard = () => {
 
         {!loading && tab === 'Ladder' && (
           <div className="f1-card">
-            {members.length === 0 && <Empty text="No members yet — accept some applications first." />}
+            {members.length === 0 ? (
+              <Empty text="No members yet — accept some applications first." />
+            ) : (
+              <div style={{ padding: '14px 26px', display: 'flex', alignItems: 'center', gap: '8px', borderBottom: `1px solid ${COLORS.border}` }}>
+                <Flag size={14} color={COLORS.accent} />
+                <span className="f1-eyebrow">Podium standings</span>
+              </div>
+            )}
             {members.map((m, i) => (
               <div
                 key={m.id}
@@ -291,35 +342,70 @@ const AdminDashboard = () => {
               </button>
             </form>
 
-            <div className="f1-card">
-              {tasks.length === 0 && <Empty text="No tasks yet." />}
-              {tasks.map((t) => (
-                <div key={t.id} className="f1-row">
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 800 }}>
-                      {t.title}{' '}
-                      <span style={{ color: COLORS.textDim, fontWeight: 400, fontSize: '12px' }}>({t.points} pts)</span>
+            {tasks.length === 0 ? (
+              <div className="f1-card">
+                <Empty text="No tasks yet. Add one above to seed the board." />
+              </div>
+            ) : (
+              <div className="f1-kanban">
+                {KANBAN_COLUMNS.map((col) => {
+                  const colTasks = tasks.filter((t) => t.status === col.key);
+                  return (
+                    <div key={col.key}>
+                      <div className="f1-kanban-col-head">
+                        <span className="f1-eyebrow">{col.label}</span>
+                        <span className="f1-kanban-count">{colTasks.length}</span>
+                      </div>
+                      {colTasks.length === 0 && (
+                        <div style={{ color: COLORS.textFaint, fontSize: '13px', padding: '8px 2px' }}>Nothing here</div>
+                      )}
+                      {colTasks.map((t) => (
+                        <div key={t.id} className={`f1-kanban-card ${col.key}`}>
+                          <div style={{ fontWeight: 800, marginBottom: '4px' }}>{t.title}</div>
+                          <div style={{ fontSize: '11px', color: COLORS.textDim, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+                            {t.department} &middot; {t.points} pts
+                          </div>
+                          <select
+                            value={t.assigned_to || ''}
+                            onChange={(e) => assignTask(t.id, e.target.value)}
+                            style={{ width: '100%', fontSize: '12px', padding: '8px 10px', marginBottom: '10px' }}
+                          >
+                            <option value="">Unassigned</option>
+                            {members.map((m) => (
+                              <option key={m.id} value={m.id}>
+                                {m.name}
+                              </option>
+                            ))}
+                          </select>
+                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            {col.prev ? (
+                              <button
+                                className="f1-btn"
+                                style={{ background: 'transparent', border: `1px solid ${COLORS.border}`, color: COLORS.textDim, padding: '6px 10px', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                onClick={() => setTaskStatus(t.id, col.prev)}
+                              >
+                                <ArrowLeftCircle size={13} /> Back
+                              </button>
+                            ) : (
+                              <span />
+                            )}
+                            {col.next && (
+                              <button
+                                className="f1-btn f1-btn-primary"
+                                style={{ padding: '6px 10px', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                onClick={() => setTaskStatus(t.id, col.next)}
+                              >
+                                {col.next === 'done' ? 'Complete' : 'Start'} <ArrowRightCircle size={13} />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div style={{ fontSize: '12px', color: COLORS.textDim, textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: '4px' }}>
-                      {t.department}
-                    </div>
-                  </div>
-                  <select value={t.assigned_to || ''} onChange={(e) => assignTask(t.id, e.target.value)} style={{ marginRight: '10px' }}>
-                    <option value="">Unassigned</option>
-                    {members.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                  <select value={t.status} onChange={(e) => setTaskStatus(t.id, e.target.value)}>
-                    <option value="open">Open</option>
-                    <option value="in_progress">In progress</option>
-                    <option value="done">Done</option>
-                  </select>
-                </div>
-              ))}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 

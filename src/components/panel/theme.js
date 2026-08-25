@@ -24,9 +24,15 @@ export const COLORS = {
 
 export const pageStyle = {
   minHeight: '100vh',
-  background: COLORS.bg,
   color: COLORS.text,
   fontFamily: "'Space Grotesk', 'Helvetica Neue', Arial, sans-serif",
+  backgroundColor: COLORS.bg,
+  backgroundImage: `
+    radial-gradient(ellipse 900px 520px at 10% -10%, rgba(168,85,247,0.18), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 105% 15%, rgba(168,85,247,0.09), transparent 55%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 64px)
+  `,
+  backgroundAttachment: 'fixed, fixed, fixed',
 };
 
 export const inputStyle = {
@@ -146,4 +152,76 @@ export const panelGlobalStyle = `
   }
   input:focus, select:focus, textarea:focus { border-color: ${COLORS.accent}; }
   ::placeholder { color: ${COLORS.textFaint}; }
+
+  .f1-checker {
+    background-image:
+      linear-gradient(45deg, rgba(240,240,240,0.9) 25%, transparent 25%, transparent 75%, rgba(240,240,240,0.9) 75%),
+      linear-gradient(45deg, rgba(240,240,240,0.9) 25%, transparent 25%, transparent 75%, rgba(240,240,240,0.9) 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 6px 6px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 6px 100%);
+  }
+
+  .f1-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .f1-stat {
+    background: ${COLORS.panel};
+    border: 1px solid ${COLORS.border};
+    border-top: 2px solid ${COLORS.accent};
+    padding: 18px 22px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%);
+  }
+  .f1-stat-value {
+    font-size: 30px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .f1-stat-label {
+    font-size: 11px;
+    color: ${COLORS.textDim};
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 6px;
+  }
+
+  .f1-kanban {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .f1-kanban { grid-template-columns: 1fr; }
+  }
+  .f1-kanban-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 4px 14px;
+    border-bottom: 2px solid ${COLORS.borderLight};
+    margin-bottom: 12px;
+  }
+  .f1-kanban-count {
+    background: ${COLORS.panelAlt};
+    color: ${COLORS.textDim};
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 2px;
+  }
+  .f1-kanban-card {
+    background: ${COLORS.panel};
+    border: 1px solid ${COLORS.border};
+    border-left: 3px solid ${COLORS.accent};
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .f1-kanban-card.done { border-left-color: ${COLORS.green}; opacity: 0.75; }
+  .f1-kanban-card.open { border-left-color: ${COLORS.textFaint}; }
 `;
