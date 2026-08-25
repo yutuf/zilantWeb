@@ -11,9 +11,11 @@ import {
   Trophy,
   Link as LinkIcon,
   Flag,
+  Inbox,
 } from 'lucide-react';
 import { panelApi, saveSession, loadSession, clearSession } from './panelApi';
-import { COLORS, pageStyle, inputStyle, panelGlobalStyle } from './theme';
+import { COLORS, pageStyle, inputStyle, panelGlobalStyle, deptColor, initials, timeAgo } from './theme';
+import PanelNav from './PanelNav';
 
 const KANBAN_COLUMNS = [
   { key: 'open', label: 'Open', next: 'in_progress', prev: null },
@@ -24,8 +26,22 @@ const KANBAN_COLUMNS = [
 const TABS = ['Applicants', 'Ladder', 'Tasks', 'Reports', 'Share'];
 
 const Empty = ({ text }) => (
-  <div style={{ padding: '48px', textAlign: 'center', color: COLORS.textDim }}>{text}</div>
+  <div className="f1-empty">
+    <Inbox size={32} />
+    <div className="f1-empty-text">{text}</div>
+  </div>
 );
+
+const DeptChip = ({ department }) => {
+  const c = deptColor(department);
+  return (
+    <span className="f1-dept-chip" style={{ background: c.bg, color: c.fg }}>
+      {department || 'unassigned'}
+    </span>
+  );
+};
+
+const Avatar = ({ name }) => <div className="f1-avatar">{initials(name)}</div>;
 
 const AdminDashboard = () => {
   const { slug } = useParams();
@@ -110,8 +126,10 @@ const AdminDashboard = () => {
 
   if (!isAuthed) {
     return (
-      <div style={{ ...pageStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+      <div style={{ ...pageStyle, display: 'flex', flexDirection: 'column' }}>
         <style>{panelGlobalStyle}</style>
+        <PanelNav crumb={slug} />
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
         <div style={{ maxWidth: '400px', width: '100%', textAlign: 'center' }}>
           <div className="f1-checker" style={{ width: '48px', height: '24px', margin: '0 auto 20px' }} />
           <div
@@ -152,13 +170,16 @@ const AdminDashboard = () => {
             </button>
           </form>
         </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ ...pageStyle, padding: '40px 24px' }}>
+    <div style={pageStyle}>
       <style>{panelGlobalStyle}</style>
+      <PanelNav crumb={session.team.name} />
+      <div style={{ padding: '40px 24px' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
           <div>
@@ -215,13 +236,17 @@ const AdminDashboard = () => {
             {applications.length === 0 && <Empty text="No applications yet. Share the apply link from the Share tab." />}
             {applications.map((a) => (
               <div key={a.id} className="f1-row">
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 800 }}>
-                    {a.name}{' '}
-                    <span style={{ color: COLORS.textDim, fontWeight: 400, fontSize: '13px' }}>{a.grade}</span>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', flex: 1 }}>
+                  <Avatar name={a.name} />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 800 }}>
+                      {a.name}{' '}
+                      <span style={{ color: COLORS.textDim, fontWeight: 400, fontSize: '13px' }}>{a.grade}</span>
+                    </div>
+                    <div style={{ fontSize: '13px', color: COLORS.textDim, marginTop: '4px' }}>{a.contact}</div>
+                    {a.why && <div style={{ fontSize: '13px', color: COLORS.textDim, marginTop: '6px' }}>{a.why}</div>}
+                    <div style={{ fontSize: '11px', color: COLORS.textFaint, marginTop: '6px' }}>{timeAgo(a.created_at)}</div>
                   </div>
-                  <div style={{ fontSize: '13px', color: COLORS.textDim, marginTop: '4px' }}>{a.contact}</div>
-                  {a.why && <div style={{ fontSize: '13px', color: COLORS.textDim, marginTop: '6px' }}>{a.why}</div>}
                 </div>
                 {a.status === 'pending' ? (
                   <div style={{ display: 'flex', gap: '8px' }}>
@@ -266,36 +291,47 @@ const AdminDashboard = () => {
                 <span className="f1-eyebrow">Podium standings</span>
               </div>
             )}
-            {members.map((m, i) => (
-              <div
-                key={m.id}
-                className="f1-row"
-                style={i < 3 ? { borderLeft: `3px solid ${COLORS.accent}` } : { borderLeft: '3px solid transparent' }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '18px', flex: 1 }}>
-                  <div
-                    style={{
-                      width: '32px',
-                      textAlign: 'center',
-                      fontWeight: 900,
-                      fontSize: '20px',
-                      color: i < 3 ? COLORS.accent : COLORS.textDim,
-                    }}
-                  >
-                    {i + 1}
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 800 }}>{m.name}</div>
-                    <div style={{ fontSize: '12px', color: COLORS.textDim, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      {m.department} &middot; {m.tasks_done} tasks done
+            {members.map((m, i) => {
+              const maxPoints = Math.max(...members.map((mm) => mm.points), 1);
+              return (
+                <div
+                  key={m.id}
+                  className="f1-row"
+                  style={{
+                    ...(i < 3 ? { borderLeft: `3px solid ${COLORS.accent}` } : { borderLeft: '3px solid transparent' }),
+                    display: 'block',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <div
+                      style={{
+                        width: '28px',
+                        textAlign: 'center',
+                        fontWeight: 900,
+                        fontSize: '18px',
+                        color: i < 3 ? COLORS.accent : COLORS.textDim,
+                      }}
+                    >
+                      {i + 1}
+                    </div>
+                    <Avatar name={m.name} />
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 800 }}>{m.name}</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+                        <DeptChip department={m.department} />
+                        <span style={{ fontSize: '12px', color: COLORS.textDim }}>{m.tasks_done} tasks done</span>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 900, fontSize: '20px', color: '#fff' }}>
+                      {m.points} <Trophy size={16} color={COLORS.accent} />
                     </div>
                   </div>
+                  <div className="f1-bar-track" style={{ marginTop: '12px' }}>
+                    <div className="f1-bar-fill" style={{ width: `${(m.points / maxPoints) * 100}%` }} />
+                  </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 900, fontSize: '20px', color: '#fff' }}>
-                  {m.points} <Trophy size={16} color={COLORS.accent} />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -361,9 +397,10 @@ const AdminDashboard = () => {
                       )}
                       {colTasks.map((t) => (
                         <div key={t.id} className={`f1-kanban-card ${col.key}`}>
-                          <div style={{ fontWeight: 800, marginBottom: '4px' }}>{t.title}</div>
-                          <div style={{ fontSize: '11px', color: COLORS.textDim, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
-                            {t.department} &middot; {t.points} pts
+                          <div style={{ fontWeight: 800, marginBottom: '8px' }}>{t.title}</div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                            <DeptChip department={t.department} />
+                            <span style={{ fontSize: '11px', color: COLORS.textDim, fontWeight: 700 }}>{t.points} pts</span>
                           </div>
                           <select
                             value={t.assigned_to || ''}
@@ -413,17 +450,18 @@ const AdminDashboard = () => {
           <div className="f1-card">
             {reports.length === 0 && <Empty text="No reports logged yet. Share the report link from the Share tab." />}
             {reports.map((r) => (
-              <div key={r.id} className="f1-row" style={{ display: 'block' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ fontWeight: 800 }}>{r.member_name}</span>
-                  <span style={{ fontSize: '12px', color: COLORS.textDim }}>
-                    {new Date(r.created_at).toLocaleString()}
-                  </span>
+              <div key={r.id} className="f1-row" style={{ alignItems: 'flex-start' }}>
+                <Avatar name={r.member_name} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ fontWeight: 800 }}>{r.member_name}</span>
+                    <span style={{ fontSize: '12px', color: COLORS.textFaint }}>{timeAgo(r.created_at)}</span>
+                  </div>
+                  {r.task_title && (
+                    <div style={{ fontSize: '12px', color: COLORS.accent, marginTop: '4px', fontWeight: 700 }}>{r.task_title}</div>
+                  )}
+                  <div style={{ fontSize: '14px', color: '#d1d5db', marginTop: '6px' }}>{r.text}</div>
                 </div>
-                {r.task_title && (
-                  <div style={{ fontSize: '12px', color: COLORS.accent, marginTop: '4px', fontWeight: 700 }}>{r.task_title}</div>
-                )}
-                <div style={{ fontSize: '14px', color: '#d1d5db', marginTop: '6px' }}>{r.text}</div>
               </div>
             ))}
           </div>
@@ -436,6 +474,7 @@ const AdminDashboard = () => {
             <ShareLink icon={<ListChecks size={18} />} label="This admin panel" path={`/t/${slug}/admin`} />
           </div>
         )}
+      </div>
       </div>
     </div>
   );

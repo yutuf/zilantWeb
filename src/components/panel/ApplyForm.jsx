@@ -3,21 +3,25 @@ import { useParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { panelApi } from './panelApi';
 import { COLORS, pageStyle, inputStyle, buttonPrimaryStyle, panelGlobalStyle } from './theme';
+import PanelNav from './PanelNav';
 
 const Centered = ({ children }) => (
-  <div
-    style={{
-      ...pageStyle,
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '24px',
-      textAlign: 'center',
-    }}
-  >
+  <div style={{ ...pageStyle, display: 'flex', flexDirection: 'column' }}>
     <style>{panelGlobalStyle}</style>
-    {children}
+    <PanelNav />
+    <div
+      style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '24px',
+        textAlign: 'center',
+      }}
+    >
+      {children}
+    </div>
   </div>
 );
 
@@ -77,8 +81,10 @@ const ApplyForm = () => {
   }
 
   return (
-    <div style={{ ...pageStyle, padding: '60px 24px' }}>
+    <div style={pageStyle}>
       <style>{panelGlobalStyle}</style>
+      <PanelNav crumb={teamName || slug} />
+      <div style={{ padding: '60px 24px' }}>
       <div style={{ maxWidth: '520px', margin: '0 auto' }}>
         <div className="f1-checker" style={{ width: '40px', height: '20px', marginBottom: '16px' }} />
         <div className="f1-eyebrow" style={{ marginBottom: '10px' }}>Apply</div>
@@ -123,6 +129,7 @@ const ApplyForm = () => {
             Submit application
           </button>
         </form>
+      </div>
       </div>
     </div>
   );

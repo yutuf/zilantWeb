@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Flag, ArrowRight } from 'lucide-react';
 import { panelApi, saveSession } from './panelApi';
 import { COLORS, pageStyle, inputStyle, buttonPrimaryStyle, panelGlobalStyle } from './theme';
+import PanelNav from './PanelNav';
 
 const CreateTeam = () => {
   const navigate = useNavigate();
@@ -28,8 +29,10 @@ const CreateTeam = () => {
   };
 
   return (
-    <div style={{ ...pageStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+    <div style={{ ...pageStyle, display: 'flex', flexDirection: 'column' }}>
       <style>{panelGlobalStyle}</style>
+      <PanelNav />
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
       <div style={{ maxWidth: '440px', width: '100%' }}>
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
           <div className="f1-checker" style={{ width: '48px', height: '24px', margin: '0 auto 20px' }} />
@@ -84,6 +87,7 @@ const CreateTeam = () => {
             {loading ? 'Creating...' : 'Create panel'} <ArrowRight size={18} />
           </button>
         </form>
+      </div>
       </div>
     </div>
   );

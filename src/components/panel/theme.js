@@ -35,6 +35,45 @@ export const pageStyle = {
   backgroundAttachment: 'fixed, fixed, fixed',
 };
 
+// Deterministic accent per department name, from a small racing-inspired
+// palette that stays legible against the near-black background.
+const DEPT_PALETTE = [
+  { fg: '#A855F7', bg: 'rgba(168,85,247,0.15)' }, // purple (brand)
+  { fg: '#38bdf8', bg: 'rgba(56,189,248,0.15)' }, // blue
+  { fg: '#f97316', bg: 'rgba(249,115,22,0.15)' }, // orange
+  { fg: '#22c55e', bg: 'rgba(34,197,94,0.15)' }, // green
+  { fg: '#eab308', bg: 'rgba(234,179,8,0.15)' }, // yellow
+  { fg: '#f472b6', bg: 'rgba(244,114,182,0.15)' }, // pink
+];
+
+export function deptColor(department) {
+  const key = (department || 'unassigned').trim().toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  return DEPT_PALETTE[hash % DEPT_PALETTE.length];
+}
+
+export function initials(name) {
+  const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export function timeAgo(dateInput) {
+  const date = new Date(dateInput);
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+  if (Number.isNaN(seconds)) return '';
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  return date.toLocaleDateString();
+}
+
 export const inputStyle = {
   width: '100%',
   background: 'rgba(255,255,255,0.04)',
@@ -224,4 +263,85 @@ export const panelGlobalStyle = `
   }
   .f1-kanban-card.done { border-left-color: ${COLORS.green}; opacity: 0.75; }
   .f1-kanban-card.open { border-left-color: ${COLORS.textFaint}; }
+
+  @keyframes f1-grid-drift {
+    from { background-position: 0 0; }
+    to { background-position: 400px 200px; }
+  }
+  .f1-animated-grid {
+    animation: f1-grid-drift 60s linear infinite;
+  }
+
+  .f1-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid ${COLORS.border};
+    background: rgba(8,8,8,0.6);
+    backdrop-filter: blur(6px);
+  }
+  .f1-nav-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: ${COLORS.textDim};
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: color 0.2s ease-in-out;
+  }
+  .f1-nav-back:hover { color: ${COLORS.accent}; }
+  .f1-nav-crumb {
+    color: ${COLORS.textFaint};
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .f1-avatar {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    background: ${COLORS.accentDim};
+    color: ${COLORS.accent};
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 8px 100%);
+  }
+
+  .f1-dept-chip {
+    display: inline-block;
+    padding: 2px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: 2px;
+  }
+
+  .f1-bar-track {
+    width: 100%;
+    height: 6px;
+    background: ${COLORS.panelAlt};
+    overflow: hidden;
+  }
+  .f1-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, ${COLORS.accentHover}, ${COLORS.accent});
+    transition: width 0.4s ease-out;
+  }
+
+  .f1-empty {
+    padding: 56px 24px;
+    text-align: center;
+    color: ${COLORS.textDim};
+  }
+  .f1-empty svg { opacity: 0.35; margin-bottom: 12px; }
+  .f1-empty-text { font-size: 13px; }
 `;

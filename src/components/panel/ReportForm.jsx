@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { panelApi } from './panelApi';
 import { COLORS, pageStyle, inputStyle, buttonPrimaryStyle, panelGlobalStyle } from './theme';
+import PanelNav from './PanelNav';
 
 const ReportForm = () => {
   const { slug } = useParams();
@@ -40,25 +41,30 @@ const ReportForm = () => {
 
   if (submitted) {
     return (
-      <div
-        style={{
-          ...pageStyle,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
+      <div style={{ ...pageStyle, display: 'flex', flexDirection: 'column' }}>
         <style>{panelGlobalStyle}</style>
-        <CheckCircle2 color={COLORS.green} size={48} />
-        <p style={{ marginTop: '16px', color: COLORS.textDim }}>Logged. Nice work.</p>
+        <PanelNav crumb={teamName || slug} />
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <CheckCircle2 color={COLORS.green} size={48} />
+          <p style={{ marginTop: '16px', color: COLORS.textDim }}>Logged. Nice work.</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ ...pageStyle, padding: '60px 24px' }}>
+    <div style={pageStyle}>
       <style>{panelGlobalStyle}</style>
+      <PanelNav crumb={teamName || slug} />
+      <div style={{ padding: '60px 24px' }}>
       <div style={{ maxWidth: '480px', margin: '0 auto' }}>
         <div className="f1-checker" style={{ width: '40px', height: '20px', marginBottom: '16px' }} />
         <div className="f1-eyebrow" style={{ marginBottom: '10px' }}>Report</div>
@@ -88,6 +94,7 @@ const ReportForm = () => {
             Send report
           </button>
         </form>
+      </div>
       </div>
     </div>
   );
