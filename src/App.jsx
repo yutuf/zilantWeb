@@ -9,6 +9,10 @@ import Team from './components/Team';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import CallPanel from './components/CallPanel';
+import CreateTeam from './components/panel/CreateTeam';
+import ApplyForm from './components/panel/ApplyForm';
+import ReportForm from './components/panel/ReportForm';
+import AdminDashboard from './components/panel/AdminDashboard';
 
 const LandingPage = () => (
   <>
@@ -30,6 +34,10 @@ function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/panel" element={<CallPanel />} />
+      <Route path="/start" element={<CreateTeam />} />
+      <Route path="/t/:slug/apply" element={<ApplyForm />} />
+      <Route path="/t/:slug/report" element={<ReportForm />} />
+      <Route path="/t/:slug/admin" element={<AdminDashboard />} />
     </Routes>
   );
 }
