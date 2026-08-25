@@ -117,7 +117,7 @@ const ApplyForm = () => {
             onChange={update('availability')}
             style={inputStyle}
           />
-          {error && <p style={{ color: COLORS.accent, fontSize: '13px' }}>{error}</p>}
+          {error && <p style={{ color: COLORS.danger, fontSize: '13px' }}>{error}</p>}
           <button type="submit" style={buttonPrimaryStyle}>
             Submit application
           </button>

@@ -78,7 +78,7 @@ const CreateTeam = () => {
             required
             style={inputStyle}
           />
-          {error && <p style={{ color: COLORS.accent, fontSize: '13px' }}>{error}</p>}
+          {error && <p style={{ color: COLORS.danger, fontSize: '13px' }}>{error}</p>}
           <button type="submit" disabled={loading} style={buttonPrimaryStyle}>
             {loading ? 'Creating...' : 'Create panel'} <ArrowRight size={18} />
           </button>

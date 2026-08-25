@@ -124,7 +124,7 @@ const AdminDashboard = () => {
               onChange={(e) => setPassword(e.target.value)}
               style={{ ...inputStyle, textAlign: 'center', fontSize: '18px', marginBottom: '16px' }}
             />
-            {loginError && <p style={{ color: COLORS.accent, fontSize: '13px', marginBottom: '16px' }}>{loginError}</p>}
+            {loginError && <p style={{ color: COLORS.danger, fontSize: '13px', marginBottom: '16px' }}>{loginError}</p>}
             <button
               type="submit"
               className="f1-btn f1-btn-primary"
@@ -190,7 +190,7 @@ const AdminDashboard = () => {
                     </button>
                     <button
                       className="f1-btn"
-                      style={{ background: COLORS.accentDim, color: COLORS.accent }}
+                      style={{ background: COLORS.dangerDim, color: COLORS.danger }}
                       onClick={() => decideApplication(a.id, 'rejected')}
                     >
                       Pass
@@ -200,8 +200,8 @@ const AdminDashboard = () => {
                   <span
                     className="f1-badge"
                     style={{
-                      background: a.status === 'accepted' ? COLORS.greenDim : COLORS.accentDim,
-                      color: a.status === 'accepted' ? COLORS.green : COLORS.accent,
+                      background: a.status === 'accepted' ? COLORS.greenDim : COLORS.dangerDim,
+                      color: a.status === 'accepted' ? COLORS.green : COLORS.danger,
                     }}
                   >
                     {a.status}
